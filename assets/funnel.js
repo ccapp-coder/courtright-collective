@@ -108,7 +108,8 @@
     try { if (sessionStorage.getItem(BOT_DISMISS_KEY)) return; } catch (e) {}
     /* The visitor guide (assets/guide.js) owns the screen if it has opened
        this session. Two overlays fighting each other helps nobody. */
-    try { if (sessionStorage.getItem("cc_guide_active")) return; } catch (e) {}
+    if (guideOwnsVisit()) return;
+    try { if (sessionStorage.getItem(GUIDE_ACTIVE_KEY)) return; } catch (e) {}
     if (botOpen) return;
     buildBot();
     botEl.classList.add("open");
@@ -142,8 +143,19 @@
     document.head.appendChild(style);
   }
 
+  /* The visitor guide owns the visit if it is eligible on this page for this
+     visitor. assets/guide.js settles that at script evaluation time and
+     publishes it on window.__ccGuide, so the answer is already there before
+     this runs. Checked here, before a single timer is armed, rather than when
+     one fires: whichever popped first used to win, which is why the bot kept
+     appearing behind the guide. */
+  function guideOwnsVisit() {
+    return !!(window.__ccGuide && window.__ccGuide.eligible === true);
+  }
+
   /* Triggers: 30s on page, 50% scroll, or exit intent. First one wins. */
   function armBot() {
+    if (guideOwnsVisit()) return;
     var fired = false;
     function fire() { if (!fired) { fired = true; showBot(); } }
     setTimeout(fire, 30000);
@@ -160,9 +172,8 @@
   }
 
   /* ---------- Boot ---------- */
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", init);
-  } else { init(); }
+  if (document.readyState === "complete") { init(); }
+  else { document.addEventListener("DOMContentLoaded", init, { once: true }); }
   function init() {
     wireForms();
     armBot();
