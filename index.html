@@ -86,7 +86,7 @@
     @keyframes glow { 0% { transform: scale(1) translateX(0); opacity: 0.7; } 100% { transform: scale(1.1) translateX(40px); opacity: 1; } }
     .hero .container { position: relative; z-index: 1; }
     .hero-grid { display: grid; grid-template-columns: 1.4fr 1fr; gap: 2rem; align-items: center; }
-    @media (max-width: 860px) { .hero-grid { grid-template-columns: 1fr; } .hero-logo { order: -1; } }
+    @media (max-width: 860px) { .hero-grid { grid-template-columns: 1fr; } .hero-sig { order: -1; } }
     .hero-eyebrow { font-size: 0.7rem; font-weight: 600; letter-spacing: 0.22em; text-transform: uppercase; color: var(--copper); margin-bottom: 1.25rem; opacity: 0; transform: translateY(20px); animation: fadeUp 0.7s ease-out 0.1s forwards; }
     .hero h1 { font-family: var(--display); font-size: clamp(2.4rem, 5vw, 4.1rem); font-weight: 300; line-height: 1.1; letter-spacing: -0.01em; margin: 0 0 1.5rem; max-width: 850px; opacity: 0; transform: translateY(20px); animation: fadeUp 0.8s ease-out 0.25s forwards; }
     .hero h1 em { font-style: italic; color: var(--copper); font-weight: 400; }
@@ -94,9 +94,72 @@
     .hero .cta-row { display: flex; gap: 1rem; flex-wrap: wrap; opacity: 0; transform: translateY(20px); animation: fadeUp 0.8s ease-out 0.55s forwards; }
     .hero .cta-row .btn-secondary { color: var(--parchment); border-color: rgba(244,235,217,0.3); }
     .hero .cta-row .btn-secondary:hover { background: var(--parchment); color: var(--midnight); }
-    .hero-logo { display: flex; align-items: center; justify-content: center; }
-    .hero-logo svg { width: min(320px, 30vw); height: auto; }
-    @media (max-width: 860px) { .hero-logo svg { width: min(180px, 42vw); } }
+    /* ===== Signature: drawn by hand, then the family of tools =====
+       Only transform, opacity and stroke are animated. The stage keeps a
+       1:1 box at every width, so nothing here can shift layout. */
+    .hero-sig { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.9rem; }
+    .sig-stage { width: min(360px, 32vw); aspect-ratio: 1 / 1; }
+    .sig-stage svg { width: 100%; height: 100%; display: block; }
+    /* On a phone the signature leads the hero, so it is sized to still leave
+       the headline and the buttons above the fold. */
+    @media (max-width: 860px) { .sig-stage { width: min(218px, 46vw); } .hero-sig { gap: .7rem; }
+      .sig-caption { font-size: .98rem; } .sig-row { min-height: 2.95rem; } }
+
+    /* 1. the ink pass. dasharray is set from the real path length in JS,
+       with this as a sane starting value so it is already drawing on frame one. */
+    .sig-ink { stroke-dasharray: var(--len, 1400); stroke-dashoffset: var(--len, 1400);
+      animation: sigDraw 1.5s cubic-bezier(.45,.05,.3,1) .25s forwards, sigPen 1.5s linear .25s forwards, sigInkOut .45s ease-out 1.6s forwards; }
+    @keyframes sigDraw { to { stroke-dashoffset: 0; } }
+    /* pen pressure: the stroke breathes the way a hand does, heavier into
+       the curves and lighter coming out of them. */
+    @keyframes sigPen { 0% { stroke-width: 54; } 14% { stroke-width: 79; } 31% { stroke-width: 63; }
+      49% { stroke-width: 84; } 66% { stroke-width: 68; } 83% { stroke-width: 80; } 100% { stroke-width: 72; } }
+    @keyframes sigInkOut { to { opacity: 0; } }
+
+    /* 2. the mark fills in behind the ink. */
+    .sig-mark, .sig-cards { opacity: 0; animation: sigIn .6s ease-out 1.45s forwards; }
+    .sig-cards { animation-delay: 1.6s; }
+    @keyframes sigIn { to { opacity: 1; } }
+
+    /* 3. the fan. scroll driven where supported, scrubbed by JS where not. */
+    .sig-anim { animation-duration: 1s; animation-timing-function: linear; animation-fill-mode: both;
+      animation-play-state: paused; animation-delay: calc(var(--p, 0) * -1s); }
+    /* Driven by how far the page has scrolled, not by where the stage sits.
+       The hero is already on screen at load, so a view() range would start
+       part-finished. This starts at nothing and completes over the first
+       screenful, which is the moment we actually want. */
+    @supports (animation-timeline: scroll()) {
+      .sig-anim { animation-play-state: running; animation-delay: 0s;
+        animation-timeline: scroll(root block); animation-range: 0 36vh; }
+    }
+    .sig-card { transform-box: fill-box; transform-origin: center; animation-name: sigFan; }
+    @keyframes sigFan {
+      0%   { transform: translate(var(--dx), var(--dy)) scale(var(--s)) rotate(0deg); opacity: var(--o); }
+      55%  { transform: translate(calc(var(--dx) * .16 + var(--fx)), calc(var(--dy) * .22 - 34px)) scale(calc(var(--s) * .32 + .72)) rotate(var(--r)); opacity: 1; }
+      100% { transform: translate(0px, 0px) scale(1) rotate(0deg); opacity: 1; }
+    }
+    /* the arc steps back once the cards have let go of it. */
+    .sig-mark { animation-name: sigIn, sigArcOut; animation-duration: .6s, 1s; animation-delay: 1.45s, 0s;
+      animation-fill-mode: forwards, both; animation-timing-function: ease-out, linear; }
+    @keyframes sigArcOut { 0%, 30% { opacity: 1; } 75%, 100% { opacity: 0; } }
+    @supports (animation-timeline: scroll()) {
+      .sig-mark { animation-timeline: auto, scroll(root block); animation-range: normal, 0 36vh; animation-play-state: running; }
+    }
+
+    /* the row of names and the line underneath arrive last. */
+    /* min-height covers the second line, so the row cannot change the
+       page height when the web font swaps in and the names re-wrap. */
+    .sig-row { display: flex; flex-wrap: wrap; justify-content: center; gap: .35rem .9rem;
+      list-style: none; margin: 0; padding: 0; min-height: 1.3rem; }
+    .sig-chip { line-height: 1.3; }
+    .sig-chip { animation-name: sigChip; }
+    .sig-chip a, .sig-chip span { font-size: .84rem; letter-spacing: .04em; color: var(--gold); text-decoration: none; opacity: .9; }
+    .sig-chip a:hover { color: var(--gold-lt); text-decoration: underline; }
+    .sig-chip span { color: rgba(244,235,217,.55); }
+    @keyframes sigChip { 0%, 55% { opacity: 0; transform: translateY(8px); } 100% { opacity: 1; transform: translateY(0); } }
+    .sig-caption { margin: 0; font-family: var(--display); font-style: italic; font-size: 1.05rem;
+      color: rgba(244,235,217,.7); text-align: center; animation-name: sigChip; }
+
     @keyframes fadeUp { to { opacity: 1; transform: translateY(0); } }
 
     section { padding: 5.5rem 0; position: relative; }
@@ -110,8 +173,20 @@
     .section-lead { font-size: 1.1rem; line-height: 1.7; color: var(--smoke); max-width: 680px; margin: 0 0 3rem; }
     .section-dark .section-lead { color: rgba(244,235,217,0.65); }
 
-    .reveal { opacity: 0; transform: translateY(24px); transition: opacity 0.7s ease, transform 0.7s ease; }
+    .reveal { opacity: 0; transform: translateY(24px); transition: opacity 0.7s ease, transform 0.7s ease; transition-delay: calc(var(--i, 0) * 80ms); }
     .reveal.visible { opacity: 1; transform: translateY(0); }
+
+    /* headings underline themselves, in the same ink as the mark. */
+    h2 { position: relative; }
+    /* One mask, so the stroke takes the heading's own ink colour instead of
+       shipping a second copy of the same squiggle for dark sections. */
+    h2::after { content: ''; position: absolute; left: 0; bottom: -.18em; width: 100%; height: .34em;
+      background: var(--copper); pointer-events: none;
+      transform: scaleX(0); transform-origin: left center;
+      -webkit-mask: no-repeat left center / 100% 100% url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 12' preserveAspectRatio='none'%3E%3Cpath d='M2 8 C 48 3, 96 10, 146 6 S 252 2, 298 7' fill='none' stroke='%23000' stroke-width='3.2' stroke-linecap='round'/%3E%3C/svg%3E");
+      mask: no-repeat left center / 100% 100% url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 12' preserveAspectRatio='none'%3E%3Cpath d='M2 8 C 48 3, 96 10, 146 6 S 252 2, 298 7' fill='none' stroke='%23000' stroke-width='3.2' stroke-linecap='round'/%3E%3C/svg%3E"); }
+    h2.ul-in::after { transform: scaleX(1); transition: transform .85s cubic-bezier(.33,.9,.4,1) .12s; }
+    .section-dark h2::after { background: var(--gold); }
 
     /* Tealden flagship */
     .tealden-band { background: linear-gradient(135deg, var(--midnight) 0%, #10312D 100%); color: var(--parchment); border-radius: 18px; padding: 3.5rem 3rem; position: relative; overflow: hidden; }
@@ -200,6 +275,17 @@
       .hero-eyebrow, .hero h1, .hero .sub, .hero .cta-row { animation: none; opacity: 1; transform: none; }
       .hero::before { animation: none; }
       .reveal { opacity: 1; transform: none; transition: none; }
+      /* Calm mode: the finished mark and the finished row, nothing pinned,
+         nothing scrubbing. You get the end of the story straight away. */
+      .sig-ink { display: none; }
+      .sig-mark, .sig-cards { opacity: 1; animation: none; }
+      .sig-anim { animation: none !important; }
+      /* the mark as it is at rest, which is the three tiles sitting back on
+         the arc, plus the names underneath. No fan, no scrub. */
+      .sig-card { transform: translate(var(--dx), var(--dy)) scale(var(--s)) rotate(0deg); opacity: var(--o); }
+      .sig-mark { opacity: 1; }
+      .sig-chip, .sig-caption { opacity: 1; transform: none; }
+      h2::after { transform: scaleX(1); transition: none; }
     }
   
 /* a11y + layout pass 2026-11-12: AA contrast, underlined inline links, 24px tap targets */
@@ -242,7 +328,8 @@ p a:not([class]),article a:not([class]),.feeds a,.credit-line a,.note a,li p a{t
         <a href="/book" class="btn btn-secondary">Book a free 15-min call</a>
       </div>
     </div>
-    <div class="hero-logo" aria-hidden="true">
+    <div class="hero-sig">
+      <div class="sig-stage" aria-hidden="true">
       <svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024"><defs>
         <linearGradient id="arcGrad" x1="0.12" y1="0.05" x2="0.85" y2="0.95">
           <stop offset="0" stop-color="#DC8C57"/>
@@ -264,17 +351,53 @@ p a:not([class]),article a:not([class]),.feeds a,.credit-line a,.note a,li p a{t
         <filter id="tileShadow" x="-40%" y="-40%" width="180%" height="200%">
           <feDropShadow dx="0" dy="6" stdDeviation="9" flood-color="#000000" flood-opacity="0.40"/>
         </filter>
-      </defs><g>
-        <g filter="url(#tileShadow)"><rect x="347.00" y="572.00" width="75.00" height="75.00" rx="19.50" ry="19.50" fill="#1a0d06"/><rect x="429.50" y="492.84" width="108.00" height="108.00" rx="28.08" ry="28.08" fill="#1a0d06"/><rect x="545.00" y="383.00" width="153.00" height="153.00" rx="39.78" ry="39.78" fill="#1a0d06"/></g>
-        <path d="M 712.50 349.64 A 258.00 258.00 0 1 0 712.50 674.36" fill="none" stroke="url(#arcGrad)" stroke-width="75.00" stroke-linecap="round"/>
-        <path d="M 712.50 349.64 A 258.00 258.00 0 1 0 712.50 674.36" fill="none" stroke="url(#sheen)" stroke-width="25.50" stroke-linecap="round" transform="translate(0 -15.00)" opacity="0.9"/>
-        <rect x="347.00" y="572.00" width="75.00" height="75.00" rx="19.50" ry="19.50" fill="url(#tileGrad)"/>
-        <rect x="429.50" y="492.84" width="108.00" height="108.00" rx="28.08" ry="28.08" fill="url(#tileGrad)"/>
-        <rect x="545.00" y="383.00" width="153.00" height="153.00" rx="39.78" ry="39.78" fill="url(#tileGradHi)"/>
-        <path d="M 366.50 582.72 h 36.00" stroke="#FFF1CE" stroke-opacity="0.5" stroke-width="3.30" stroke-linecap="round" fill="none"/>
-        <path d="M 457.58 508.29 h 51.84" stroke="#FFF1CE" stroke-opacity="0.5" stroke-width="3.30" stroke-linecap="round" fill="none"/>
-        <path d="M 584.78 404.88 h 73.44" stroke="#FFF1CE" stroke-opacity="0.5" stroke-width="3.30" stroke-linecap="round" fill="none"/>
+      </defs><g class="sig-art">
+        <!-- 1. the hand. one stroke, drawn in, with a little pen pressure. -->
+        <path class="sig-ink" d="M 712.50 349.64 A 258.00 258.00 0 1 0 712.50 674.36" fill="none" stroke="#E9C78C" stroke-width="72" stroke-linecap="round"/>
+        <!-- 2. the mark it becomes. -->
+        <g class="sig-mark">
+          <g filter="url(#tileShadow)"><rect x="347.00" y="572.00" width="75.00" height="75.00" rx="19.50" ry="19.50" fill="#1a0d06"/><rect x="429.50" y="492.84" width="108.00" height="108.00" rx="28.08" ry="28.08" fill="#1a0d06"/><rect x="545.00" y="383.00" width="153.00" height="153.00" rx="39.78" ry="39.78" fill="#1a0d06"/></g>
+          <path d="M 712.50 349.64 A 258.00 258.00 0 1 0 712.50 674.36" fill="none" stroke="url(#arcGrad)" stroke-width="75.00" stroke-linecap="round"/>
+          <path d="M 712.50 349.64 A 258.00 258.00 0 1 0 712.50 674.36" fill="none" stroke="url(#sheen)" stroke-width="25.50" stroke-linecap="round" transform="translate(0 -15.00)" opacity="0.9"/>
+        </g>
+        <!-- 3. the tiles let go of the mark and become the family of tools. -->
+        <g class="sig-cards">
+        <g class="sig-card sig-anim" style="--dx:164.5px;--dy:49.5px;--s:.636;--o:1;--r:-9deg;--fx:-54px">
+          <rect x="161" y="501" width="118" height="118" rx="30.7" ry="30.7" fill="url(#tileGrad)"/>
+          <path d="M 181 522 h 36" stroke="#FFF1CE" stroke-opacity="0.5" stroke-width="3.3" stroke-linecap="round" fill="none"/>
+          <g class="sig-glyph" transform="translate(220 566)" fill="none" stroke="#5A3516" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity="0.75"><path d="M -22 -16 h 44 a 8 8 0 0 1 8 8 v 22 a 8 8 0 0 1 -8 8 h -26 l -14 12 v -12 h -4 a 8 8 0 0 1 -8 -8 v -22 a 8 8 0 0 1 8 -8 z"/></g>
+        </g>
+        <g class="sig-card sig-anim" style="--dx:117.5px;--dy:-13.2px;--s:.915;--o:1;--r:-4deg;--fx:-26px">
+          <rect x="307" y="501" width="118" height="118" rx="30.7" ry="30.7" fill="url(#tileGrad)"/>
+          <path d="M 327 522 h 36" stroke="#FFF1CE" stroke-opacity="0.5" stroke-width="3.3" stroke-linecap="round" fill="none"/>
+          <g class="sig-glyph" transform="translate(366 566)" fill="none" stroke="#5A3516" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity="0.75"><path d="M -22 20 v -34 l 16 -10 l 16 10 v 34 z"/><path d="M -6 20 v -14 h 12 v 14"/></g>
+        </g>
+        <g class="sig-card sig-anim" style="--dx:109.5px;--dy:-100.5px;--s:1.297;--o:1;--r:0deg;--fx:0px">
+          <rect x="453" y="501" width="118" height="118" rx="30.7" ry="30.7" fill="url(#tileGrad)"/>
+          <path d="M 473 522 h 36" stroke="#FFF1CE" stroke-opacity="0.5" stroke-width="3.3" stroke-linecap="round" fill="none"/>
+          <g class="sig-glyph" transform="translate(512 566)" fill="none" stroke="#5A3516" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity="0.75"><path d="M -18 -22 h 26 l 10 10 v 34 h -36 z"/><path d="M -10 -4 h 20 M -10 6 h 20"/></g>
+        </g>
+        <g class="sig-card sig-anim" style="--dx:-36.5px;--dy:-100.5px;--s:.30;--o:0;--r:4deg;--fx:26px">
+          <rect x="599" y="501" width="118" height="118" rx="30.7" ry="30.7" fill="url(#tileGrad)"/>
+          <path d="M 619 522 h 36" stroke="#FFF1CE" stroke-opacity="0.5" stroke-width="3.3" stroke-linecap="round" fill="none"/>
+          <g class="sig-glyph" transform="translate(658 566)" fill="none" stroke="#5A3516" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity="0.75"><path d="M -24 -12 h 30 v 24 h -30 z"/><path d="M 6 -2 l 18 -10 v 24 l -18 -10 z"/></g>
+        </g>
+        <g class="sig-card sig-anim" style="--dx:-182.5px;--dy:-100.5px;--s:.30;--o:0;--r:9deg;--fx:54px">
+          <rect x="745" y="501" width="118" height="118" rx="30.7" ry="30.7" fill="url(#tileGrad)"/>
+          <path d="M 765 522 h 36" stroke="#FFF1CE" stroke-opacity="0.5" stroke-width="3.3" stroke-linecap="round" fill="none"/>
+          <g class="sig-glyph" transform="translate(804 566)" fill="none" stroke="#5A3516" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity="0.75"><circle cx="0" cy="2" r="7"/><path d="M -14 -10 a 20 20 0 0 1 28 0"/><path d="M -23 -19 a 32 32 0 0 1 46 0"/></g>
+        </g>
+        </g>
       </g></svg>
+      </div>
+      <ul class="sig-row">
+        <li class="sig-chip sig-anim" style="--i:0"><a href="https://tealden.com">Tealden</a></li>
+        <li class="sig-chip sig-anim" style="--i:1"><a href="https://belnoda.com">Belnoda</a></li>
+        <li class="sig-chip sig-anim" style="--i:2"><a href="https://pagedlive.com">Paged</a></li>
+        <li class="sig-chip sig-anim" style="--i:3"><span>Letsseeme</span></li>
+        <li class="sig-chip sig-anim" style="--i:4"><a href="https://allonetap.com">AllOneTap</a></li>
+      </ul>
+      <p class="sig-caption sig-anim">One studio, a family of tools.</p>
     </div>
   </div>
 </header>
@@ -572,6 +695,143 @@ p a:not([class]),article a:not([class]),.feeds a,.credit-line a,.note a,li p a{t
       entries.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('visible'); obs.unobserve(e.target); } });
     }, { threshold: 0.12 });
     document.querySelectorAll('.reveal').forEach(function (el) { obs.observe(el); });
+
+    /* ---- signature moment ---- */
+
+    var CALM = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var NATIVE = !!(window.CSS && CSS.supports && CSS.supports("animation-timeline", "scroll()"));
+    var root = document.documentElement;
+
+    /* ---------- 1. the ink length ----------
+       Hardcoding a dasharray makes the draw finish early or late depending on
+       the path. Measuring it means the stroke lands exactly on the end. */
+    function measureInk() {
+      var ink = document.querySelector(".sig-ink");
+      if (!ink || !ink.getTotalLength) return;
+      try {
+        var len = Math.ceil(ink.getTotalLength());
+        if (len > 0) ink.style.setProperty("--len", len);
+      } catch (e) {}
+    }
+
+    /* ---------- 2. the fallback scrub ----------
+       Where animation-timeline is not supported, the same keyframes are held
+       paused and scrubbed with a negative delay. One rAF-throttled read of
+       getBoundingClientRect per frame, no layout written back. */
+    function scrubFallback() {
+      var scope = document.querySelector(".hero-sig");
+      if (!scope) return;
+
+      var ticking = false;
+
+      function update() {
+        ticking = false;
+        var vh = window.innerHeight || root.clientHeight;
+        /* Matches the native range exactly: scroll(root) from 0 to 88vh. */
+        var p = (window.pageYOffset || root.scrollTop) / (vh * 0.36);
+        p = p < 0 ? 0 : p > 1 ? 1 : p;
+        scope.style.setProperty("--p", p.toFixed(4));
+      }
+
+      function onScroll() {
+        if (ticking) return;
+        ticking = true;
+        requestAnimationFrame(update);
+      }
+
+      window.addEventListener("scroll", onScroll, { passive: true });
+      window.addEventListener("resize", onScroll, { passive: true });
+      update();
+    }
+
+    /* ---------- 3. hold the guide back ----------
+       The guide reads this before it opens. It stays eligible, so funnel.js
+       still stands its help bot down for the visit. Only the opening waits.
+
+       "The moment" is the draw-in, plus the fan while it is actually in
+       flight. It is not "the stage is on screen": a visitor who never
+       scrolls has seen the draw finish and is looking at a mark at rest, so
+       there is nothing to interrupt and nothing should be held back. That
+       also means this can never lock the guide out. */
+    var DRAW_ENDS_AT = Date.now() + 2300;
+
+    function progress() {
+      var vh = window.innerHeight || root.clientHeight;
+      return (window.pageYOffset || root.scrollTop) / (vh * 0.36);
+    }
+
+    function momentIsLive() {
+      if (Date.now() < DRAW_ENDS_AT) return true;
+      var p = progress();
+      return p > 0.01 && p < 0.98;
+    }
+
+    function syncActive() {
+      if (momentIsLive()) root.setAttribute("data-sig-active", "1");
+      else root.removeAttribute("data-sig-active");
+    }
+
+    function watchStage() {
+      if (!document.querySelector(".sig-stage")) return;
+      var ticking = false;
+      syncActive();
+      setTimeout(syncActive, 2400);
+      window.addEventListener("scroll", function () {
+        if (ticking) return;
+        ticking = true;
+        requestAnimationFrame(function () { ticking = false; syncActive(); });
+      }, { passive: true });
+    }
+
+    /* ---------- 4. the small touches ---------- */
+    function underlines() {
+      var heads = document.querySelectorAll("h2");
+      if (!heads.length) return;
+      if (CALM || !("IntersectionObserver" in window)) {
+        heads.forEach(function (h) { h.classList.add("ul-in"); });
+        return;
+      }
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (e) {
+          if (!e.isIntersecting) return;
+          e.target.classList.add("ul-in");
+          io.unobserve(e.target);
+        });
+      }, { threshold: 0.4, rootMargin: "0px 0px -8% 0px" });
+      heads.forEach(function (h) { io.observe(h); });
+    }
+
+    /* Reveals already fade and rise. This gives siblings their running order
+       so a grid arrives as a wave rather than all at once. */
+    function stagger() {
+      var seen = [];
+      document.querySelectorAll(".reveal").forEach(function (el) {
+        var parent = el.parentNode;
+        if (seen.indexOf(parent) < 0) seen.push(parent);
+      });
+      seen.forEach(function (parent) {
+        var kids = parent.querySelectorAll(":scope > .reveal");
+        if (kids.length < 2) return;
+        for (var i = 0; i < kids.length; i++) {
+          kids[i].style.setProperty("--i", Math.min(i, 6));
+        }
+      });
+    }
+
+    function init() {
+      measureInk();
+      underlines();
+      stagger();
+      if (CALM) return;
+      watchStage();
+      if (!NATIVE) scrubFallback();
+    }
+
+    /* After the first paint, not before it. measureInk reads getTotalLength,
+       which forces a geometry pass, and none of this is needed for the first
+       frame: the ink has a sensible default length in CSS and the draw does
+       not start for another quarter second. */
+    requestAnimationFrame(function () { requestAnimationFrame(init); });
   })();
 </script>
 <script src="/assets/funnel.js" defer></script>

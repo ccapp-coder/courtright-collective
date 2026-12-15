@@ -480,9 +480,27 @@
   function armTriggers() {
 
     var fired = false;
+    var retry = 0;
+
+    /* The signature moment on the home page owns the screen while it is
+       playing. The guide stays eligible, so funnel.js still stands the help
+       bot down, it just waits its turn rather than landing on top of it. */
+    function sigBusy() {
+      return document.documentElement.hasAttribute("data-sig-active");
+    }
+
     function fire(why) {
       if (fired) return;
       if (withinCooldown()) return;
+      if (sigBusy()) {
+        if (!retry) {
+          retry = setInterval(function () {
+            if (fired || !sigBusy()) { clearInterval(retry); retry = 0; fire(why); }
+          }, 400);
+        }
+        return;
+      }
+      if (retry) { clearInterval(retry); retry = 0; }
       fired = true;
       openedBy = why;
       cleanup();
