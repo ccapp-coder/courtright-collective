@@ -5,6 +5,7 @@
   "use strict";
 
   var LEADS_ENDPOINT = "https://leads.courtrightco.com/api/lead";
+  var GUIDE_ACTIVE_KEY = "cc_guide_active";
   var BOT_DISMISS_KEY = "cc_bot_dismissed";
   var BOT_SHOWN_KEY = "cc_bot_shown";
 
@@ -105,6 +106,9 @@
 
   function showBot() {
     try { if (sessionStorage.getItem(BOT_DISMISS_KEY)) return; } catch (e) {}
+    /* The visitor guide (assets/guide.js) owns the screen if it has opened
+       this session. Two overlays fighting each other helps nobody. */
+    try { if (sessionStorage.getItem("cc_guide_active")) return; } catch (e) {}
     if (botOpen) return;
     buildBot();
     botEl.classList.add("open");
