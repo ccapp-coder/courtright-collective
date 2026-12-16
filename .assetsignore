@@ -1,5 +1,9 @@
 .git
+.gitignore
 .wrangler
 node_modules
 worker
 README.md
+package.json
+package-lock.json
+tsconfig.json

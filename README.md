@@ -4,7 +4,17 @@ The main Courtright Collective site. Static HTML, no build step, deployed to
 Cloudflare Workers with static assets.
 
 **Pushing to `main` deploys it.** The Cloudflare Workers GitHub App rebuilds
-within 30 to 60 seconds. There is nothing to run first.
+within 30 to 60 seconds.
+
+There is no build step for the pages. There is a small Worker in front of the
+product clips, and it has tests:
+
+```bash
+npm install
+npm test          # the MP4 range parser
+npm run typecheck
+npx wrangler dev --local
+```
 
 ## Layout
 
@@ -19,7 +29,21 @@ assets/fonts/*.woff2  self-hosted type, see below
 _headers              security headers and the font cache rule
 _redirects            legacy paths
 wrangler.toml         Cloudflare config, do not delete
+worker/index.js       the Worker, byte ranges for the clips, see worker/README.md
+worker/range.js       Range header parsing, tested in worker/range.test.js
 ```
+
+## Why there is a Worker at all
+
+iPhone Safari opens a `<video>` with `Range: bytes=0-1` and will not play the
+file unless the server answers `206` with a `Content-Range`. Cloudflare's asset
+server was answering `200` with the whole body and no `Accept-Ranges`, so the
+product clips sat on their posters on every iPhone.
+
+`wrangler.toml` routes only `/assets/media/clips/*` through `worker/index.js`,
+which answers ranges properly. Every other path on the site is still served
+straight off the asset server and never touches Worker code. Details in
+`worker/README.md`.
 
 ## Analytics tags
 

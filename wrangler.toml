@@ -1,6 +1,12 @@
 name = "courtright-collective"
+main = "worker/index.js"
 compatibility_date = "2026-01-01"
 
 [assets]
 directory = "./"
+binding = "ASSETS"
 not_found_handling = "404-page"
+# Everything except the clips is served straight off the asset server, exactly
+# as it was before. Only clip URLs reach worker/index.js, which answers byte
+# range requests so iPhone Safari will play a <video>.
+run_worker_first = ["/assets/media/clips/*"]

@@ -1,0 +1,26 @@
+{
+  "name": "courtright-collective",
+  "version": "1.0.0",
+  "description": "The main Courtright Collective site. Static HTML, no build step, deployed to Cloudflare Workers with static assets.",
+  "scripts": {
+    "build": "echo \"no build step\"",
+    "test": "node --test \"worker/*.test.js\"",
+    "typecheck": "tsc --noEmit"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ccapp-coder/courtright-collective.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/ccapp-coder/courtright-collective/issues"
+  },
+  "homepage": "https://github.com/ccapp-coder/courtright-collective#readme",
+  "devDependencies": {
+    "typescript": "^7.0.2",
+    "wrangler": "^4.174.0"
+  },
+  "type": "module"
+}

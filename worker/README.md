@@ -1,9 +1,69 @@
-# The server half of the visitor guide
+# Worker code
 
-**Nothing in this folder is deployed by this repo.** It is reference code for the
+Two different things live here.
+
+| File | Deployed by this repo? |
+| --- | --- |
+| `index.js` | **Yes.** It is `main` in `wrangler.toml`. |
+| `range.js` | **Yes.** Imported by `index.js`. |
+| `range.test.js` | No. Test only, run by `npm test`. |
+| `leads-worker.js` | **No.** Reference code for a Worker that lives elsewhere. |
+
+`worker` is listed in `.assetsignore`, so none of these files are published as
+static assets. `index.js` and `range.js` are bundled into the Worker script
+instead, which is a different thing from being served as files.
+
+## index.js and range.js: byte ranges for the clips
+
+The site is static assets and was served entirely by Cloudflare's asset
+server, with no `main` in `wrangler.toml`, so no Worker code ran at all.
+
+That broke the product clips on iPhone. Safari opens a `<video>` with
+`Range: bytes=0-1` and will not play the file unless the server answers with
+`206 Partial Content` and a `Content-Range`. The asset server answered `200`
+with the whole body and no `Accept-Ranges` at all, so on iPhones the clips sat
+on their poster images and never started.
+
+`index.js` fixes exactly that and nothing else:
+
+- `run_worker_first = ["/assets/media/clips/*"]` in `wrangler.toml` means only
+  clip URLs reach the Worker. Every other request on the site is served
+  straight off the asset server, same as before, and pays for no Worker
+  invocation.
+- Inside the Worker, anything that is not `*.mp4` under that path, and any
+  method other than GET or HEAD, is handed back to the asset server untouched.
+- For a clip it fetches the whole file from the asset binding, sets
+  `Accept-Ranges: bytes` and `Content-Type: video/mp4`, keeps the cache
+  headers `_headers` already set, and then answers the range.
+
+The incoming `Range` header is deliberately **not** forwarded to the asset
+binding. The Worker asks for the whole file and slices it itself, so the
+answer is the same whatever the asset server decides to do about ranges.
+
+`range.js` holds the header parsing on its own, with no runtime and no
+network, so it can be tested directly. It has three outcomes, and the
+difference between the last two is the part that is easy to get wrong:
+
+| Outcome | Means | Reply |
+| --- | --- | --- |
+| `null` | no header, or invalid syntax | `200`, whole file |
+| `{ unsatisfiable: true }` | valid syntax, bytes are not there | `416` + `Content-Range: bytes */total` |
+| `{ start, end }` | inclusive offsets inside the file | `206` + `Content-Range` |
+
+RFC 9110 says a recipient must *ignore* a Range header with invalid syntax
+rather than refuse it, which is why bad syntax gets a `200` and not a `416`.
+
+```bash
+npm test        # the range parser
+npm run typecheck
+npx wrangler dev --local
+```
+
+## The server half of the visitor guide
+
+**`leads-worker.js` is not deployed by this repo.** It is reference code for the
 `courtright-leads` Worker that already serves `leads.courtrightco.com`, which
-lives outside this repository. `worker` is listed in `.assetsignore` so these
-files are not published to courtrightco.com.
+lives outside this repository.
 
 ## Why it is split this way
 
