@@ -6,8 +6,9 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 
-const root = new URL("..", import.meta.url).pathname;
+const root = fileURLToPath(new URL("..", import.meta.url));
 const read = (f) => readFileSync(join(root, f), "utf8");
 
 function walk(dir, out = []) {
@@ -85,11 +86,12 @@ test("the peek is a card, and on a phone it is pinned clear of the headline", ()
   assert.match(html, /@media \(max-width: 860px\) \{\s*\.sig-preview \{ position: fixed/);
 });
 
-test("the founder slot reads as a monogram, not a note to self", () => {
+test("the founder slot shows Dillon's photo, not a note to self", () => {
   const html = read("index.html");
   assert.ok(!/Photo<br>to come/.test(html), "the placeholder text is back");
   assert.ok(!/PHOTO TO COME/i.test(html));
-  assert.match(html, /<div class="founder-photo reveal" aria-hidden="true"><span>DC<\/span><\/div>/);
+  assert.match(html, /<img class="founder-photo reveal" src="\/assets\/media\/dillon\.jpg" alt="Dillon Courtright" width="400" height="400"/);
+  assert.ok(statSync(join(root, "assets/media/dillon.jpg")).size > 10000, "the photo file is missing");
 });
 
 test("the guide can be forced open for testing, on any device", () => {
