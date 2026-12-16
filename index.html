@@ -265,6 +265,63 @@
     .dfy-card li { margin: 0.3rem 0; }
     .dfy-card .from { font-size: 0.85rem; color: var(--copper); font-weight: 600; }
 
+    /* ===== Spacing and type scale =====
+       One ladder, so the new bands sit on the same rhythm as the old ones
+       instead of each inventing their own numbers. */
+    :root { --s1:.5rem; --s2:.75rem; --s3:1.15rem; --s4:1.75rem; --s5:2.75rem; --s6:4.25rem;
+            --t-card-h:1.35rem; --t-body:1rem; --t-small:.92rem; }
+
+    .dfy-card { transition: transform .3s ease, border-color .3s ease, box-shadow .3s ease; }
+    .dfy-card:hover { transform: translateY(-4px); border-color: var(--copper); box-shadow: 0 12px 32px rgba(14,21,32,.08); }
+
+    /* ===== Clip frames =====
+       One frame style everywhere a clip shows. Fixed ratio, so a clip that
+       has not loaded holds exactly the same box as one that has. */
+    .clip-frame { position: relative; aspect-ratio: 16 / 9; border-radius: 12px; overflow: hidden;
+      background: #0B1119; border: 1px solid rgba(244,235,217,.14); }
+    .clip-frame video, .clip-frame img { position: absolute; inset: 0; width: 100%; height: 100%;
+      object-fit: cover; display: block; }
+    .clip-frame video { opacity: 0; transition: opacity .45s ease; }
+    .clip-frame video.on { opacity: 1; }
+    .clip-frame::after { content: ''; position: absolute; inset: 0; pointer-events: none;
+      box-shadow: inset 0 0 0 1px rgba(244,235,217,.06); border-radius: 12px; }
+
+    /* ===== Hero: a peek at each tool =====
+       One popover for the whole row, content swapped per name, anchored to
+       the row and absolutely positioned so nothing below it ever moves. */
+    .hero-sig { position: relative; }
+    .sig-preview { position: absolute; left: 50%; top: calc(100% + .6rem); width: min(272px, 82vw);
+      transform: translateX(-50%) translateY(6px); opacity: 0; pointer-events: none;
+      transition: opacity .22s ease, transform .22s ease; z-index: 6; }
+    .sig-preview.on { opacity: 1; transform: translateX(-50%) translateY(0); pointer-events: auto; }
+    .sig-preview .clip-frame { border-color: rgba(217,160,48,.4); box-shadow: 0 16px 44px rgba(14,21,32,.5); }
+    .sig-preview p { margin: .45rem 0 0; font-size: .82rem; line-height: 1.45; color: rgba(244,235,217,.75); text-align: center; }
+    .sig-preview a { color: var(--gold); font-weight: 600; text-decoration: none; }
+    .sig-preview a:hover { text-decoration: underline; }
+    .sig-chip a.peeking { color: var(--gold-lt); text-decoration: underline; }
+
+    /* ===== Things I've built ===== */
+    .work-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: var(--s4); }
+    .work-card { margin: 0; display: flex; flex-direction: column; gap: var(--s2); }
+    .work-card .clip-frame { transition: transform .3s ease, border-color .3s ease; }
+    .work-card:hover .clip-frame, .work-card:focus-within .clip-frame { transform: translateY(-4px); border-color: var(--gold); }
+    .work-card h3 { font-family: var(--display); font-size: var(--t-card-h); font-weight: 600; margin: 0; color: var(--parchment); }
+    .work-card p { margin: 0; font-size: var(--t-small); line-height: 1.6; color: rgba(244,235,217,.72); }
+    .work-card .work-go { font-size: var(--t-small); font-weight: 600; color: var(--gold); text-decoration: none; margin-top: auto; }
+    .work-card .work-go:hover { text-decoration: underline; }
+    .work-note { margin: var(--s5) 0 0; font-size: var(--t-body); line-height: 1.7; color: rgba(244,235,217,.75); max-width: 60ch; }
+
+    /* ===== Founder strip ===== */
+    .founder { display: grid; grid-template-columns: 180px 1fr; gap: var(--s4); align-items: center; }
+    @media (max-width: 680px) { .founder { grid-template-columns: 1fr; gap: var(--s3); } }
+    .founder-photo { aspect-ratio: 1 / 1; border-radius: 14px; overflow: hidden; position: relative;
+      background: linear-gradient(150deg, rgba(196,92,40,.16), rgba(217,160,48,.1)); border: 1px solid rgba(14,21,32,.1); }
+    .founder-photo span { position: absolute; inset: 0; display: grid; place-items: center; text-align: center;
+      font-size: .7rem; letter-spacing: .14em; text-transform: uppercase; color: var(--smoke); padding: var(--s2); }
+    @media (max-width: 680px) { .founder-photo { width: 140px; aspect-ratio: 1 / 1; } }
+    .founder p { margin: 0 0 var(--s2); font-size: 1.08rem; line-height: 1.7; max-width: 62ch; }
+    .founder p:last-of-type { margin-bottom: 0; color: var(--smoke); }
+
     .cta-section { background: var(--midnight); color: var(--parchment); text-align: center; }
     .cta-section h2 { max-width: 800px; margin: 0.5rem auto 1.25rem; color: var(--parchment); }
     .cta-section h2 em { color: var(--gold); }
@@ -298,6 +355,11 @@
       .sig-mark { opacity: 1; }
       .sig-chip, .sig-caption { opacity: 1; transform: none; }
       h2::after { transform: scaleX(1); transition: none; }
+      /* Calm mode: posters, never motion. The clip elements stay in place so
+         the layout is identical, they simply never play. */
+      .clip-frame video { display: none; }
+      .work-card .clip-frame, .dfy-card { transition: none; }
+      .sig-preview { transition: none; }
     }
   
 /* a11y + layout pass 2026-11-12: AA contrast, underlined inline links, 24px tap targets */
@@ -403,12 +465,21 @@ p a:not([class]),article a:not([class]),.feeds a,.credit-line a,.note a,li p a{t
       </g></svg>
       </div>
       <ul class="sig-row">
-        <li class="sig-chip sig-anim" style="--i:0"><a href="https://tealden.com">Tealden</a></li>
-        <li class="sig-chip sig-anim" style="--i:1"><a href="https://belnoda.com">Belnoda</a></li>
-        <li class="sig-chip sig-anim" style="--i:2"><a href="https://pagedlive.com">Paged</a></li>
-        <li class="sig-chip sig-anim" style="--i:3"><a href="https://letsseeme.com">Letsseeme</a></li>
-        <li class="sig-chip sig-anim" style="--i:4"><a href="https://allonetap.com">AllOneTap</a></li>
+        <li class="sig-chip sig-anim" style="--i:0"><a href="https://tealden.com" data-peek="tealden">Tealden</a></li>
+        <li class="sig-chip sig-anim" style="--i:1"><a href="https://belnoda.com" data-peek="belnoda">Belnoda</a></li>
+        <li class="sig-chip sig-anim" style="--i:2"><a href="https://pagedlive.com" data-peek="paged">Paged</a></li>
+        <li class="sig-chip sig-anim" style="--i:3"><a href="https://letsseeme.com" data-peek="letsseeme">Letsseeme</a></li>
+        <li class="sig-chip sig-anim" style="--i:4"><a href="https://allonetap.com" data-peek="allonetap">AllOneTap</a></li>
       </ul>
+      <!-- One frame, content swapped per name. Absolutely positioned, so
+           opening it never moves anything on the page. -->
+      <div class="sig-preview" id="sigPreview" aria-hidden="true">
+        <div class="clip-frame">
+          <img alt="" decoding="async">
+          <video muted loop playsinline preload="none" width="960" height="540" tabindex="-1" aria-hidden="true"></video>
+        </div>
+        <p><span class="sig-preview-text"></span> <a class="sig-preview-go" href="#">Open it</a></p>
+      </div>
       <p class="sig-caption sig-anim">One studio, a family of tools.</p>
     </div>
   </div>
@@ -639,6 +710,90 @@ p a:not([class]),article a:not([class]),.feeds a,.credit-line a,.note a,li p a{t
   </div>
 </section>
 
+<section id="work" class="section-dark">
+  <div class="container">
+    <div class="eyebrow reveal" style="color: var(--gold);">Things I've Built</div>
+    <h2 class="reveal">Not a portfolio page. Just <em>five things that run.</em></h2>
+    <p class="section-lead reveal" style="color: rgba(244,235,217,.72);">These are our own products, built the same way we would build yours. Short clips, no sound, nothing staged. If you want something custom, this is the standard of work you would be getting.</p>
+
+    <div class="work-grid">
+      <figure class="work-card reveal">
+        <div class="clip-frame">
+          <img src="/assets/media/clips/tealden-walkthrough.jpg" alt="Tealden in use" width="960" height="540" loading="lazy" decoding="async">
+          <video data-src="/assets/media/clips/tealden-walkthrough.mp4" poster="/assets/media/clips/tealden-walkthrough.jpg"
+                 muted loop playsinline preload="none" width="960" height="540" aria-hidden="true" tabindex="-1"></video>
+        </div>
+        <h3>Tealden</h3>
+        <p>Plans, makes and posts short video for a business, so the feed stays alive without anybody having to remember it.</p>
+        <a class="work-go" href="https://tealden.com">See Tealden</a>
+      </figure>
+      <figure class="work-card reveal">
+        <div class="clip-frame">
+          <img src="/assets/media/clips/belnoda-walkthrough.jpg" alt="Belnoda in use" width="960" height="540" loading="lazy" decoding="async">
+          <video data-src="/assets/media/clips/belnoda-walkthrough.mp4" poster="/assets/media/clips/belnoda-walkthrough.jpg"
+                 muted loop playsinline preload="none" width="960" height="540" aria-hidden="true" tabindex="-1"></video>
+        </div>
+        <h3>Belnoda</h3>
+        <p>The back office in one place: clients, bookings and the numbers, instead of three apps and a group text.</p>
+        <a class="work-go" href="https://belnoda.com">See Belnoda</a>
+      </figure>
+      <figure class="work-card reveal">
+        <div class="clip-frame">
+          <img src="/assets/media/clips/paged-walkthrough.jpg" alt="Paged in use" width="960" height="540" loading="lazy" decoding="async">
+          <video data-src="/assets/media/clips/paged-walkthrough.mp4" poster="/assets/media/clips/paged-walkthrough.jpg"
+                 muted loop playsinline preload="none" width="960" height="540" aria-hidden="true" tabindex="-1"></video>
+        </div>
+        <h3>Paged</h3>
+        <p>A short questionnaire in, a live one-page site out, in about a minute.</p>
+        <a class="work-go" href="https://pagedlive.com">See Paged</a>
+      </figure>
+      <figure class="work-card reveal">
+        <div class="clip-frame">
+          <img src="/assets/media/clips/letsseeme-walkthrough.jpg" alt="Letsseeme in use" width="960" height="540" loading="lazy" decoding="async">
+          <video data-src="/assets/media/clips/letsseeme-walkthrough.mp4" poster="/assets/media/clips/letsseeme-walkthrough.jpg"
+                 muted loop playsinline preload="none" width="960" height="540" aria-hidden="true" tabindex="-1"></video>
+        </div>
+        <h3>Letsseeme</h3>
+        <p>Share what you are working on and let people actually see it, without building a whole site for it.</p>
+        <a class="work-go" href="https://letsseeme.com">See Letsseeme</a>
+      </figure>
+      <figure class="work-card reveal">
+        <div class="clip-frame">
+          <img src="/assets/media/clips/allonetap-walkthrough.jpg" alt="AllOneTap in use" width="960" height="540" loading="lazy" decoding="async">
+          <video data-src="/assets/media/clips/allonetap-walkthrough.mp4" poster="/assets/media/clips/allonetap-walkthrough.jpg"
+                 muted loop playsinline preload="none" width="960" height="540" aria-hidden="true" tabindex="-1"></video>
+        </div>
+        <h3>AllOneTap</h3>
+        <p>Everything you would hand someone, on one tap. Links, details, the lot.</p>
+        <a class="work-go" href="https://allonetap.com">See AllOneTap</a>
+      </figure>
+    </div>
+
+    <p class="work-note reveal">Every one of these started as somebody's annoying Tuesday. If you have one of those, the call is free and fifteen minutes.</p>
+    <p class="reveal" style="margin-top: var(--s4);"><a href="/book" class="btn btn-gold">Book a free 15-min call</a></p>
+  </div>
+</section>
+
+<section id="founder" class="section-cream">
+  <div class="container">
+    <div class="founder">
+      <!-- TODO (Dillon): drop a real photo in here.
+           Save it as /assets/media/dillon.jpg, roughly square, 400x400 or
+           larger, and replace the whole .founder-photo div with:
+             <img class="founder-photo" src="/assets/media/dillon.jpg"
+                  alt="Dillon Courtright" width="400" height="400">
+           The box already holds a 1:1 slot, so swapping it in will not move
+           anything on the page. -->
+      <div class="founder-photo reveal" aria-hidden="true"><span>Photo<br>to come</span></div>
+      <div class="reveal">
+        <div class="eyebrow">Who You Would Be Talking To</div>
+        <p>I grew up on a ranch, spent years playing music in Nashville, and somewhere in there got hooked on building the tool instead of filling in the spreadsheet.</p>
+        <p>These days it is a family studio in Nashville, and most of this gets built after the kids are down. If we work together, the person who picks up the phone is the person who does the work.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
 <section class="cta-section">
   <div class="container">
     <div class="eyebrow reveal" style="color: var(--gold);">One Last Thing</div>
@@ -795,6 +950,148 @@ p a:not([class]),article a:not([class]),.feeds a,.credit-line a,.note a,li p a{t
       }, { passive: true });
     }
 
+
+    /* ---------- 5. clips ----------
+       Nothing downloads until it is wanted. Calm mode and Save-Data never
+       fetch a video at all, they keep the poster, which is why every frame
+       holds a poster image behind the video rather than relying on the
+       video's own poster attribute. */
+    var SAVE_DATA = !!(navigator.connection && navigator.connection.saveData);
+    var CLIPS_OK = !CALM && !SAVE_DATA;
+
+    function start(v) {
+      if (!v) return;
+      if (!v.src && v.dataset.src) v.src = v.dataset.src;
+      v.addEventListener("playing", function () { v.classList.add("on"); }, { once: true });
+      var pr = v.play();
+      if (pr && pr.catch) pr.catch(function () {});
+    }
+
+    function stop(v, release) {
+      if (!v) return;
+      v.pause();
+      v.classList.remove("on");
+      if (release) { v.removeAttribute("src"); try { v.load(); } catch (e) {} }
+    }
+
+    /* Work samples: a clip runs while its card is at least half on screen
+       and stops the moment it is not, so nothing plays off in the dark. */
+    function wireWorkClips() {
+      var frames = document.querySelectorAll(".work-card .clip-frame");
+      if (!frames.length || !CLIPS_OK || !("IntersectionObserver" in window)) return;
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (e) {
+          var v = e.target.querySelector("video");
+          if (e.isIntersecting) start(v); else stop(v);
+        });
+      }, { threshold: 0.5 });
+      frames.forEach(function (f) { io.observe(f); });
+    }
+
+    /* The hero row: hover a name on a desktop, tap it on a phone, and that
+       tool plays in a small frame under the row. One frame, swapped. */
+    var PEEK = {
+      tealden:   { name: "Tealden",   url: "https://tealden.com",   line: "Short video, planned and posted for you." },
+      belnoda:   { name: "Belnoda",   url: "https://belnoda.com",   line: "Clients, bookings and the numbers in one place." },
+      paged:     { name: "Paged",     url: "https://pagedlive.com", line: "A live one-page site in about a minute." },
+      letsseeme: { name: "Letsseeme", url: "https://letsseeme.com", line: "Show what you are working on, no site needed." },
+      allonetap: { name: "AllOneTap", url: "https://allonetap.com", line: "Everything you would hand someone, on one tap." }
+    };
+
+    function wirePeek() {
+      var pv = document.getElementById("sigPreview");
+      if (!pv) return;
+      var img = pv.querySelector("img");
+      var vid = pv.querySelector("video");
+      var txt = pv.querySelector(".sig-preview-text");
+      var go = pv.querySelector(".sig-preview-go");
+      var links = document.querySelectorAll(".sig-chip a[data-peek]");
+      if (!links.length) return;
+
+      var coarse = window.matchMedia && window.matchMedia("(hover: none)").matches;
+      var open = null, timer = 0;
+
+      function show(key, link) {
+        var m = PEEK[key];
+        if (!m || open === key) return;
+        clearTimeout(timer);
+        open = key;
+        links.forEach(function (a) { a.classList.remove("peeking"); });
+        link.classList.add("peeking");
+        img.src = "/assets/media/clips/" + key + "-walkthrough.jpg";
+        img.alt = m.name + " in use";
+        txt.textContent = m.line;
+        go.href = m.url;
+        go.textContent = "Open " + m.name;
+        pv.classList.add("on");
+        pv.setAttribute("aria-hidden", "false");
+        if (CLIPS_OK) {
+          stop(vid, true);
+          vid.dataset.src = "/assets/media/clips/" + key + "-walkthrough.mp4";
+          start(vid);
+        }
+      }
+
+      function hide() {
+        if (open === null) return;
+        open = null;
+        links.forEach(function (a) { a.classList.remove("peeking"); });
+        pv.classList.remove("on");
+        pv.setAttribute("aria-hidden", "true");
+        stop(vid, true);
+      }
+
+      function hideSoon() { clearTimeout(timer); timer = setTimeout(hide, 180); }
+
+      /* Which input is being used is read off the event itself. The
+         (hover: none) media query is not reliable enough on its own: plenty
+         of touch devices still report hover, and a laptop with a
+         touchscreen is both at once. */
+      var lastPointer = "";
+
+      links.forEach(function (a) {
+        var key = a.getAttribute("data-peek");
+        a.addEventListener("pointerenter", function (e) {
+          if (e.pointerType === "mouse") show(key, a);
+        });
+        a.addEventListener("pointerleave", function (e) {
+          if (e.pointerType === "mouse") hideSoon();
+        });
+        a.addEventListener("pointerdown", function (e) { lastPointer = e.pointerType || ""; });
+        /* Keyboard focus opens it. A tap also focuses the link, so without
+           the focus-visible check the peek would already be open by the
+           time the click lands and the tap would just follow the link. */
+        a.addEventListener("focus", function () {
+          var kb = true;
+          try { kb = a.matches(":focus-visible"); } catch (err) {}
+          if (kb) show(key, a);
+        });
+        a.addEventListener("blur", function () { hideSoon(); });
+        /* Tapped rather than clicked: the first tap opens the peek, the
+           second one follows the link, so a thumb can look before it leaps. */
+        a.addEventListener("click", function (e) {
+          var tapped = lastPointer === "touch" || lastPointer === "pen" || coarse;
+          if (!tapped) return;
+          if (open !== key) { e.preventDefault(); show(key, a); }
+        });
+      });
+
+      pv.addEventListener("mouseenter", function () { clearTimeout(timer); });
+      pv.addEventListener("mouseleave", function () { if (!coarse) hideSoon(); });
+      document.addEventListener("keydown", function (e) { if (e.key === "Escape") hide(); });
+      document.addEventListener("click", function (e) {
+        if (!coarse || open === null) return;
+        if (!pv.contains(e.target) && !e.target.closest(".sig-chip")) hide();
+      });
+
+      /* Scrolled away from the hero, nothing should still be playing. */
+      if ("IntersectionObserver" in window) {
+        new IntersectionObserver(function (entries) {
+          entries.forEach(function (e) { if (!e.isIntersecting) hide(); });
+        }, { threshold: 0.05 }).observe(pv.parentNode);
+      }
+    }
+
     /* ---------- 4. the small touches ---------- */
     function underlines() {
       var heads = document.querySelectorAll("h2");
@@ -834,6 +1131,8 @@ p a:not([class]),article a:not([class]),.feeds a,.credit-line a,.note a,li p a{t
       measureInk();
       underlines();
       stagger();
+      wireWorkClips();
+      wirePeek();
       if (CALM) return;
       watchStage();
       if (!NATIVE) scrubFallback();
