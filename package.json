@@ -4,7 +4,7 @@
   "description": "The main Courtright Collective site. Static HTML, no build step, deployed to Cloudflare Workers with static assets.",
   "scripts": {
     "build": "echo \"no build step\"",
-    "test": "node --test \"worker/*.test.js\"",
+    "test": "node --test \"worker/*.test.js\" \"test/*.test.js\"",
     "typecheck": "tsc --noEmit"
   },
   "repository": {

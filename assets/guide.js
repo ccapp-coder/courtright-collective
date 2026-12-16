@@ -451,7 +451,7 @@
      for the whole visit. Deciding at trigger time was the original bug: both
      scripts armed their own timers, the bot's fired first, and the guard
      never got a chance to run. */
-  function decideEligibility() {
+  function decideByVisit() {
     var here = location.pathname.replace(/\.html$/, "").replace(/\/$/, "");
     if (NO_AUTO.indexOf(here) >= 0) return { eligible: false, why: "page" };
     if (withinCooldown()) return { eligible: false, why: "cooldown" };
@@ -459,12 +459,29 @@
     return { eligible: true, why: "ok" };
   }
 
+  /* ?guide=1 or #guide opens it straight away on any device, cooldown or
+     not. Once the guide has been seen, funnel.js stands its help bot up
+     instead, and from the outside the two are easy to mistake for a phone
+     and desktop behaving differently. This is how you check which one a
+     device is actually getting. */
+  function forced() {
+    try {
+      return /(^|[?&])guide=1(&|$)/.test(location.search) || location.hash === "#guide";
+    } catch (e) { return false; }
+  }
+
+  function decideEligibility() {
+    if (forced()) return { eligible: true, why: "forced" };
+    return decideByVisit();
+  }
+
   var ELIGIBLE = decideEligibility();
   window.__ccGuide = ELIGIBLE;
 
   function arm() {
-    if (ELIGIBLE.eligible) armTriggers();
     armManual();
+    if (ELIGIBLE.why === "forced") { openedBy = "manual"; open(); return; }
+    if (ELIGIBLE.eligible) armTriggers();
   }
 
   function armManual() {

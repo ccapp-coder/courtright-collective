@@ -1,0 +1,102 @@
+/* Static checks on the pages themselves.
+   These are the claims and the rules that keep getting broken by hand, so
+   they are pinned here. Layout is verified in a real browser; this file
+   only covers what can be read off the source. */
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync, readdirSync, statSync } from "node:fs";
+import { join } from "node:path";
+
+const root = new URL("..", import.meta.url).pathname;
+const read = (f) => readFileSync(join(root, f), "utf8");
+
+function walk(dir, out = []) {
+  for (const name of readdirSync(join(root, dir))) {
+    if ([".git", "node_modules", ".wrangler", "lab", "assets"].includes(name)) continue;
+    const rel = dir ? `${dir}/${name}` : name;
+    if (statSync(join(root, rel)).isDirectory()) walk(rel, out);
+    else out.push(rel);
+  }
+  return out;
+}
+
+/* Built from codepoints so this file does not trip its own check. */
+const EM = String.fromCharCode(0x2014);
+const EN = String.fromCharCode(0x2013);
+
+test("no em dashes or en dashes anywhere in the site copy", () => {
+  const files = [...walk(""), "assets/guide.js", "assets/funnel.js"]
+    .filter((f) => /\.(html|js|md|css|txt|json)$/.test(f))
+    .filter((f) => !f.startsWith("package"));
+  const bad = [];
+  for (const f of files) {
+    const text = read(f);
+    text.split("\n").forEach((line, i) => {
+      if (line.includes(EM) || line.includes(EN)) bad.push(`${f}:${i + 1}`);
+    });
+  }
+  assert.deepEqual(bad, [], "dashes found at: " + bad.join(", "));
+});
+
+test("Letsseeme is described as photo booth software, not a portfolio", () => {
+  const html = read("index.html");
+  assert.ok(!/Share what you are working on/.test(html), "the old portfolio line is still here");
+  assert.ok(!/no site needed/.test(html), "the old peek line is still here");
+  assert.match(html, /Photo booth software for the people carrying the stand/);
+  assert.match(html, /Photo booth nights that book the next one\./);
+});
+
+test("the Tealden claims match tealden.com", () => {
+  const index = read("index.html");
+  const pricing = read("pricing.html");
+
+  /* Tealden says "Three videos in your brand, free, before you sign up."
+     It never calls them samples, and it never says "sample videos". */
+  for (const [name, html] of [["index.html", index], ["pricing.html", pricing]]) {
+    assert.ok(!/sample videos?/i.test(html), `${name} still says "sample video"`);
+    assert.match(html, /[Tt]hree videos in your brand/, `${name} lost the free videos line`);
+  }
+
+  /* Every plan on the live pricing page, at the live price. */
+  for (const price of ["$39.99", "$59.99", "$79.99", "$99.99", "$199"]) {
+    assert.ok(pricing.includes(price), `pricing.html is missing ${price}`);
+  }
+  for (const plan of ["Spark", "Rhythm", "Momentum", "Consistency", "Agency"]) {
+    assert.ok(pricing.includes(plan), `pricing.html is missing ${plan}`);
+  }
+  assert.match(pricing, /\$14\.99 a month for each brand beyond 10/);
+  assert.match(index, /\$39\.99/);
+});
+
+test("the tool names are big enough and bright enough to read", () => {
+  const html = read("index.html");
+  const rule = html.match(/\.sig-chip a, \.sig-chip span \{[^}]+\}/);
+  assert.ok(rule, "the chip rule moved");
+  assert.match(rule[0], /font-size: 15px/, "the names are under the 15px floor again");
+  assert.match(rule[0], /opacity: 1/, "the names are being faded again");
+  assert.match(rule[0], /color: var\(--gold-lt\)/, "the names are back on the dimmer gold");
+});
+
+test("the peek is a card, and on a phone it is pinned clear of the headline", () => {
+  const html = read("index.html");
+  const rule = html.match(/\.sig-preview \{[^}]+\}/);
+  assert.ok(rule, "the preview rule moved");
+  assert.match(rule[0], /background: var\(--ash\)/, "the caption is back on a transparent background");
+  assert.match(html, /@media \(max-width: 860px\) \{\s*\.sig-preview \{ position: fixed/);
+});
+
+test("the founder slot reads as a monogram, not a note to self", () => {
+  const html = read("index.html");
+  assert.ok(!/Photo<br>to come/.test(html), "the placeholder text is back");
+  assert.ok(!/PHOTO TO COME/i.test(html));
+  assert.match(html, /<div class="founder-photo reveal" aria-hidden="true"><span>DC<\/span><\/div>/);
+});
+
+test("the guide can be forced open for testing, on any device", () => {
+  const js = read("assets/guide.js");
+  assert.match(js, /guide=1/);
+  assert.match(js, /why: "forced"/);
+  /* funnel.js must still stand its help bot down whenever the guide owns
+     the visit, forced or not. */
+  assert.match(read("assets/funnel.js"), /window\.__ccGuide && window\.__ccGuide\.eligible === true/);
+});
