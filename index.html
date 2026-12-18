@@ -325,8 +325,10 @@
       background: var(--ash); border: 1px solid rgba(217,160,48,.32); border-radius: 14px;
       padding: .5rem .5rem .6rem; box-shadow: 0 18px 48px rgba(14,21,32,.55);
       transform: translateX(-50%) translateY(-6px); opacity: 0; pointer-events: none;
-      transition: opacity .22s ease, transform .22s ease; z-index: 6; }
-    .sig-preview.on { opacity: 1; transform: translateX(-50%) translateY(0); pointer-events: auto; }
+      visibility: hidden; transition: opacity .22s ease, transform .22s ease, visibility 0s linear .22s;
+      z-index: 6; }
+    .sig-preview.on { opacity: 1; transform: translateX(-50%) translateY(0); pointer-events: auto;
+      visibility: visible; transition: opacity .22s ease, transform .22s ease, visibility 0s; }
     /* From tablet width up it hangs off the row. When the row has scrolled
        too close to the sticky nav for the card to fit above it, the script
        flips it below instead, where the hero's second column is empty. */
@@ -538,7 +540,7 @@ p a:not([class]),article a:not([class]),.feeds a,.credit-line a,.note a,li p a{t
           <img alt="" decoding="async">
           <video muted loop playsinline preload="none" width="960" height="540" tabindex="-1" aria-hidden="true"></video>
         </div>
-        <p><span class="sig-preview-text"></span> <a class="sig-preview-go" href="#">Open it</a></p>
+        <p><span class="sig-preview-text"></span> <a class="sig-preview-go">Open it</a></p>
       </div>
       </div>
       <p class="sig-caption sig-anim">One studio, a family of tools.</p>
@@ -1109,6 +1111,9 @@ p a:not([class]),article a:not([class]),.feeds a,.credit-line a,.note a,li p a{t
         links.forEach(function (a) { a.classList.remove("peeking"); });
         pv.classList.remove("on");
         pv.setAttribute("aria-hidden", "true");
+        /* Back to no target, so the link cannot be followed or tabbed to
+           while there is nothing to open. */
+        go.removeAttribute("href");
         stop(vid, true);
       }
 

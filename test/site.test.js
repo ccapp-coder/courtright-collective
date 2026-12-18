@@ -203,3 +203,14 @@ test("the fit finder sends people to the free call, and offers no discount", () 
     assert.ok(!new RegExp(word, "i").test(js), `the guide offers a ${word}`);
   }
 });
+
+test("nothing on the home page is a link to nowhere", () => {
+  const html = read("index.html");
+  assert.ok(!/href="#"/.test(html), 'there is an href="#" on the home page again');
+  assert.ok(!/href=""/.test(html), "there is an empty href on the home page");
+  /* "Open it" only gets a target once a peek is open, and the card is
+     hidden rather than merely transparent so it is out of the tab order. */
+  assert.match(html, /<a class="sig-preview-go">Open it<\/a>/);
+  assert.match(html, /go\.removeAttribute\("href"\)/);
+  assert.match(html, /\.sig-preview \{[^}]*visibility: hidden/);
+});
