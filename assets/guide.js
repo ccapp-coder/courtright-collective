@@ -322,10 +322,17 @@
     }
     body.appendChild(acts);
 
-    /* Email capture. One field, one line of consent, nothing else. */
+    /* Capture. The email is the only thing we insist on. The first name is
+       optional, and it is there because without it a lead lands in Belnoda
+       as "Unnamed contact" and Dillon has to open the record to find out
+       who he is writing to. */
     var form = h("form", { class: "ccg-form", novalidate: "novalidate" });
     form.innerHTML =
-      '<label class="ccg-lab" for="ccg-email">Want it in writing instead? Leave your email.</label>' +
+      '<p class="ccg-lab" id="ccg-cap-lab">Want it in writing instead? Leave your email.</p>' +
+      '<label class="ccg-sr" for="ccg-name">First name, optional</label>' +
+      '<label class="ccg-sr" for="ccg-email">Your email</label>' +
+      '<input id="ccg-name" class="ccg-name" type="text" name="name" autocomplete="given-name" ' +
+             'maxlength="60" placeholder="First name (optional)">' +
       '<div class="ccg-row">' +
         '<input id="ccg-email" type="email" name="email" inputmode="email" autocomplete="email" ' +
                'placeholder="you@business.com" required>' +
@@ -359,9 +366,12 @@
 
   function submit(form, route) {
     var input = form.querySelector("input[type=email]");
+    var nameInput = form.querySelector("#ccg-name");
     var btn = form.querySelector("button[type=submit]");
     var err = form.querySelector(".ccg-err");
     var email = (input.value || "").trim();
+    /* Optional, so it is never a reason to refuse the form. */
+    var name = nameInput ? (nameInput.value || "").trim().slice(0, 60) : "";
 
     err.hidden = true;
     if (!email || email.indexOf("@") < 1 || email.indexOf(".", email.indexOf("@")) < 0) {
@@ -377,6 +387,8 @@
 
     var payload = {
       email: email,
+      /* Same key the other forms on this site use, see assets/funnel.js. */
+      name: name,
       source: "courtrightco guide",
       tags: ["cc-lead", route],
       answers: {
@@ -406,7 +418,9 @@
       if (res && res.ok === false) throw new Error("rejected");
       submitted = true;
       track("submit", { route: route, timing: answers.timing });
-      var done = h("p", { class: "ccg-done" }, "Got it. Dillon will be in touch personally, usually within a day.");
+      var done = h("p", { class: "ccg-done" }, name
+        ? "Got it, " + name + ". Dillon will be in touch personally, usually within a day."
+        : "Got it. Dillon will be in touch personally, usually within a day.");
       form.replaceWith(done);
     }).catch(function () {
       btn.disabled = false;
@@ -594,11 +608,16 @@
       "#cc-guide .ccg-form{border-top:1px solid rgba(244,235,217,.14);padding-top:15px}" +
       "#cc-guide .ccg-lab{display:block;font-size:15px;line-height:1.45;color:rgba(244,235,217,.72);margin-bottom:8px}" +
       "#cc-guide .ccg-row{display:flex;gap:7px}" +
-      "#cc-guide input[type=email]{flex:1;min-width:0;padding:11px 12px;border-radius:8px;" +
-        "border:1px solid rgba(244,235,217,.25);background:rgba(244,235,217,.06);color:#F4EBD9;" +
-        "font-family:inherit;font-size:16px}" +
-      "#cc-guide input[type=email]::placeholder{color:rgba(244,235,217,.45)}" +
-      "#cc-guide input[type=email]:focus{outline:none;border-color:#D9A030}" +
+      "#cc-guide input[type=email],#cc-guide input[type=text]{flex:1;min-width:0;padding:11px 12px;" +
+        "border-radius:8px;border:1px solid rgba(244,235,217,.25);background:rgba(244,235,217,.06);" +
+        "color:#F4EBD9;font-family:inherit;font-size:16px}" +
+      "#cc-guide input::placeholder{color:rgba(244,235,217,.45)}" +
+      "#cc-guide input[type=email]:focus,#cc-guide input[type=text]:focus{outline:none;border-color:#D9A030}" +
+      "#cc-guide .ccg-name{width:100%;margin-bottom:7px}" +
+      /* The instruction above the fields is visible; each field still needs
+         its own label for a screen reader, and those are not. */
+      "#cc-guide .ccg-sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;" +
+        "clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;border:0}" +
       "#cc-guide .ccg-row button{padding:11px 16px;border:none;border-radius:8px;background:#C45C28;color:#fff;" +
         "font-family:inherit;font-weight:700;font-size:15px;cursor:pointer;white-space:nowrap}" +
       "#cc-guide .ccg-row button:disabled{opacity:.6;cursor:default}" +

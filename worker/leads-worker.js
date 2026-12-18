@@ -46,6 +46,10 @@ function cleanLead(body) {
 
   return {
     email: String(body.email || "").slice(0, 200).trim(),
+    /* Optional. Without it belnoda files the lead as "Unnamed contact".
+       Newlines are stripped because this ends up in an email subject and in
+       CRM list views. */
+    name: String(body.name || "").replace(/[\r\n]+/g, " ").slice(0, 60).trim(),
     source: GUIDE_SOURCE,
     tags,
     answers: {
@@ -83,7 +87,8 @@ async function toBelnoda(url, payload, env) {
 async function alertDillon(lead, env) {
   const need = lead.answers.need || "something";
   const stage = lead.answers.stage || "unknown stage";
-  const line = `Guide lead wants ${need} THIS MONTH (${stage}): ${lead.email}`;
+  const who = lead.name ? `${lead.name} <${lead.email}>` : lead.email;
+  const line = `Guide lead wants ${need} THIS MONTH (${stage}): ${who}`;
 
   if (!env.ALERT_WEBHOOK) {
     console.log("ALERT:", line);

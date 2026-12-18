@@ -4,7 +4,7 @@
    only covers what can be read off the source. */
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync, readdirSync, statSync } from "node:fs";
+import { readFileSync, readdirSync, statSync, existsSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -101,4 +101,38 @@ test("the guide can be forced open for testing, on any device", () => {
   /* funnel.js must still stand its help bot down whenever the guide owns
      the visit, forced or not. */
   assert.match(read("assets/funnel.js"), /window\.__ccGuide && window\.__ccGuide\.eligible === true/);
+});
+
+/* ---------- the sweep of 2026-12-18 ---------- */
+
+test("the fit finder asks for a first name and sends it", () => {
+  const js = read("assets/guide.js");
+  assert.match(js, /id="ccg-name"/, "no first name field");
+  assert.match(js, /placeholder="First name \(optional\)"/);
+  assert.ok(!/id="ccg-name"[^>]*required/.test(js), "the first name must stay optional");
+  assert.match(js, /name: name,/, "the name is not in the lead payload");
+  /* The email stays the one required field. */
+  assert.match(js, /id="ccg-email"[\s\S]{0,200}required/);
+});
+
+test("the leads worker passes the name through instead of dropping it", () => {
+  const js = read("worker/leads-worker.js");
+  assert.match(js, /name: String\(body\.name \|\| ""\)/, "cleanLead still drops the name");
+});
+
+test("the fit finder sends people to the free call, and offers no discount", () => {
+  const js = read("assets/guide.js");
+  assert.match(js, /var BOOK_URL = "\/book";/);
+  /* Every route in the table has to end at the booking page, as its
+     primary action or its secondary one. */
+  const table = js.slice(js.indexOf("var ROUTE_CTA"), js.indexOf("function routeNote"));
+  const body = table || js.slice(js.indexOf("var ROUTE_CTA"));
+  const routes = body.split(/\n    (?=[a-z_]+: \{)/).slice(1);
+  assert.ok(routes.length >= 3, `found ${routes.length} routes, expected at least 3`);
+  for (const r of routes) {
+    assert.ok(r.includes("href: BOOK_URL"), "a route never offers the free call: " + r.slice(0, 40));
+  }
+  for (const word of ["discount", "% off", "percent off", "coupon", "promo code"]) {
+    assert.ok(!new RegExp(word, "i").test(js), `the guide offers a ${word}`);
+  }
 });

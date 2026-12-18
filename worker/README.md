@@ -84,8 +84,16 @@ Three things, all in `leads-worker.js` in this folder:
 
 1. **Forward guide leads to belnoda.** Any lead with `source: "courtrightco guide"`
    gets posted to `https://belnoda.com/api/v1/leads` with the key in the
-   `Authorization` header, carrying `source`, `tags`, `answers` and `consent`
-   through unchanged.
+   `Authorization` header, carrying `name`, `source`, `tags`, `answers` and
+   `consent` through unchanged.
+
+   **`name` is new and the deployed Worker will drop it until this is
+   redeployed.** The guide now asks for an optional first name, because
+   without one belnoda files every guide lead as "Unnamed contact".
+   `cleanLead` is a strict whitelist, so the field has to be added there as
+   well as in the browser, and it is only added here so far. The browser
+   half shipped with the site; this half has to go out from wherever the
+   `courtright-leads` Worker lives.
 2. **Alert Dillon on urgent leads.** When the payload has `urgent: true`, which
    the guide sets for a "This month" answer, send a one-line email.
 3. **Report conversions.** A payload with `converted: true` goes to
