@@ -63,7 +63,7 @@
     footer{padding:3rem 0 2rem;border-top:1px solid rgba(14,21,32,0.08);color:var(--smoke);font-size:0.92rem;text-align:center}
     footer a{color:var(--smoke);text-decoration:none}
     footer a:hover{color:var(--copper)}
-    @media (max-width:700px){.nav-links a:not(.btn){display:none}}
+    
   
 /* a11y + layout pass 2026-11-12: AA contrast, underlined inline links, 24px tap targets */
 :root{--copper:#A84A1C;--smoke:#6B645B;--ok:#256843}
@@ -75,6 +75,31 @@ html,body{overflow-x:clip}
 footer a,.copyright a{opacity:1;display:inline-block;min-height:24px;line-height:24px}
 .copyright{color:var(--smoke)}
 p a:not([class]),article a:not([class]),.feeds a,.credit-line a,.note a,li p a{text-decoration:underline;text-underline-offset:2px;padding:4px 0}
+
+/* Shared header and footer, same as every other page. */
+.nav-toggle{display:none;background:none;border:none;font-size:1.5rem;color:var(--midnight);cursor:pointer;padding:0.25rem 0.5rem}
+@media (max-width:700px){
+  .nav-toggle{display:block}
+  nav .container{position:relative}
+  .nav-links{display:none;position:absolute;top:100%;left:0;right:0;flex-direction:column;align-items:flex-start;gap:0;background:var(--cream);border-bottom:1px solid rgba(14,21,32,0.1);padding:0.5rem 1.5rem 1rem}
+  .nav-links.open{display:flex}
+  .nav-links a{padding:0.6rem 0;width:100%}
+  .nav-links a.btn{margin-top:0.5rem;text-align:center}
+}
+footer{padding:4rem 0 2rem;background:var(--cream);border-top:1px solid rgba(14,21,32,0.08);color:inherit;font-size:inherit;text-align:left}
+footer .container{max-width:1120px}
+.footer-grid{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:2.5rem;margin-bottom:2.5rem}
+@media (max-width:700px){.footer-grid{grid-template-columns:1fr 1fr}}
+footer h4{font-size:0.7rem;text-transform:uppercase;letter-spacing:0.18em;color:var(--smoke);margin:0 0 1rem}
+footer ul{list-style:none;padding:0;margin:0}
+footer li{margin:0.45rem 0}
+footer a{color:var(--midnight);text-decoration:none;font-size:0.92rem;opacity:0.75}
+footer a:hover{opacity:1;color:var(--copper)}
+footer .tagline{color:var(--smoke);margin:1rem 0 0;max-width:320px;font-size:0.95rem;line-height:1.6}
+.copyright{color:var(--smoke);font-size:0.85rem;padding-top:1.5rem;border-top:1px solid rgba(14,21,32,0.08);display:flex;justify-content:space-between;flex-wrap:wrap;gap:1rem}
+.copyright a{color:var(--smoke);text-decoration:none}
+.copyright a:hover{color:var(--copper)}
+footer a,.copyright a{opacity:1;display:inline-block;min-height:24px;line-height:24px}
 </style>
 </head>
 <body>
@@ -82,9 +107,12 @@ p a:not([class]),article a:not([class]),.feeds a,.credit-line a,.note a,li p a{t
 <nav>
   <div class="container">
     <a href="/" class="brand">Courtright <span>Collective</span></a>
+    <button class="nav-toggle" aria-label="Menu" aria-expanded="false">&#9776;</button>
     <div class="nav-links">
-      <a href="/#services">Services</a>
-      <a href="/pricing">Pricing</a>
+      <a href="/#modules">The tools</a>
+      <a href="/products">Start small</a>
+      <a href="/#tealden">Tealden</a>
+      <a href="/#done-for-you">Hire us</a>
       <a href="/about">About</a>
       <a href="/book" class="btn">Book a call</a>
     </div>
@@ -140,8 +168,63 @@ p a:not([class]),article a:not([class]),.feeds a,.credit-line a,.note a,li p a{t
 </div>
 
 <footer>
-  <div class="container"><p>&copy; 2026 Courtright Collective LLC &middot; Nashville, TN &middot; <a href="/">Home</a> &middot; <a href="/privacy">Privacy</a> &middot; <a href="/terms">Terms</a></p></div>
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <a href="/" class="brand">Courtright <span>Collective</span></a>
+        <p class="tagline">A family-run digital studio in Nashville. We build the thing you've been trying to duct-tape together.</p>
+      </div>
+      <div>
+        <h4>The tools</h4>
+        <ul>
+          <li><a href="https://tealden.com">Tealden</a></li>
+          <li><a href="https://belnoda.com">Belnoda</a></li>
+          <li><a href="https://allonetap.com">AllOneTap</a></li>
+          <li><a href="https://pagedlive.com">Paged</a></li>
+          <li><a href="/products">Small ticket shelf</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Hire us</h4>
+        <ul>
+          <li><a href="/services/email-automation">Email automation</a></li>
+          <li><a href="/services/business-reports">Business reports</a></li>
+          <li><a href="/services/website-creation">Website builds</a></li>
+          <li><a href="/services/application-creation">App builds</a></li>
+          <li><a href="/affiliates">Partnership program</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Company</h4>
+        <ul>
+          <li><a href="/about">About</a></li>
+          <li><a href="/pricing">Pricing</a></li>
+          <li><a href="/book">Book a call</a></li>
+          <li><a href="/affiliates">Affiliate program</a></li>
+          <li><a href="https://tinkertaps.courtrightco.com">TinkerTaps</a></li>
+          <li><a href="https://trivd.courtrightco.com">Trivd</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="copyright">
+      <span>&copy; 2026 Courtright Collective LLC &middot; Nashville, TN</span>
+      <span><a href="/privacy">Privacy</a> &middot; <a href="/terms">Terms</a> &middot; <a href="https://belnoda.com/sms-opt-in">SMS Terms</a> &middot; <a href="mailto:info@courtrightco.com">info@courtrightco.com</a></span>
+    </div>
+  </div>
 </footer>
+
+
+<script>
+  (function () {
+    var toggle = document.querySelector('.nav-toggle');
+    var links = document.querySelector('.nav-links');
+    if (!toggle || !links) return;
+    toggle.addEventListener('click', function () {
+      var open = links.classList.toggle('open');
+      toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+  })();
+</script>
 
 </body>
 </html>

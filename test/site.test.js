@@ -105,6 +105,73 @@ test("the guide can be forced open for testing, on any device", () => {
 
 /* ---------- the sweep of 2026-12-18 ---------- */
 
+const CONTENT_PAGES = [
+  "index.html", "about.html", "pricing.html", "products.html", "book.html",
+  "affiliates.html", "privacy.html", "terms.html", "404.html", "thanks.html",
+  "services/application-creation.html", "services/asset-tracking.html",
+  "services/business-reports.html", "services/email-automation.html",
+  "services/financial-trackers.html", "services/reports-analytics.html",
+  "services/website-creation.html",
+];
+
+/* belnoda.html is a meta-refresh stub and tools/*.html are standalone
+   single-file tools with their own shell, so neither carries the site
+   header or footer. */
+
+function siteNav(html) {
+  /* products.html also has an in-page jump nav; the site header is the one
+     that holds the brand. */
+  const all = html.match(/<nav\b[^>]*>[\s\S]*?<\/nav>/g) || [];
+  return all.find((n) => n.includes('class="brand"')) || null;
+}
+const footerOf = (html) => (html.match(/<footer\b[^>]*>[\s\S]*?<\/footer>/) || [null])[0];
+
+test("every content page carries the same header", () => {
+  const want = siteNav(read("index.html"));
+  assert.ok(want, "index.html has no site header");
+  for (const page of CONTENT_PAGES) {
+    assert.equal(siteNav(read(page)), want, `${page} header differs from the home page`);
+  }
+});
+
+test("every content page carries the same footer", () => {
+  const want = footerOf(read("index.html"));
+  assert.ok(want);
+  for (const page of CONTENT_PAGES) {
+    assert.equal(footerOf(read(page)), want, `${page} footer differs from the home page`);
+  }
+});
+
+test("the header links go to pages and anchors that exist", () => {
+  const nav = siteNav(read("index.html"));
+  const hrefs = [...nav.matchAll(/href="([^"]+)"/g)].map((m) => m[1]);
+  const index = read("index.html");
+  for (const href of hrefs) {
+    if (href.startsWith("/#")) {
+      assert.ok(index.includes(`id="${href.slice(2)}"`), `the home page has no ${href}`);
+    } else if (href === "/") {
+      /* the brand */
+    } else {
+      const file = href.replace(/^\//, "") + ".html";
+      assert.ok(existsSync(join(root, file)), `${href} has no page (${file})`);
+    }
+  }
+  /* The old privacy and terms menu pointed at a section that never existed. */
+  assert.ok(!nav.includes("/#services"), "the dead /#services link is back");
+});
+
+test("pricing is still reachable from the footer", () => {
+  assert.match(footerOf(read("index.html")), /href="\/pricing"/);
+});
+
+test("the shelf keeps its own section links now the header is shared", () => {
+  const html = read("products.html");
+  for (const id of ["small-business", "founders", "verticals", "services", "bundles"]) {
+    assert.match(html, new RegExp(`class="shelf-jump"[\\s\\S]*?href="#${id}"`), `no jump link to #${id}`);
+    assert.ok(html.includes(`id="${id}"`), `no section #${id} to jump to`);
+  }
+});
+
 test("the fit finder asks for a first name and sends it", () => {
   const js = read("assets/guide.js");
   assert.match(js, /id="ccg-name"/, "no first name field");

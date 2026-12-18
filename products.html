@@ -196,6 +196,11 @@ html,body{overflow-x:clip}
 footer a,.copyright a{opacity:1;display:inline-block;min-height:24px;line-height:24px}
 .copyright{color:var(--smoke)}
 p a:not([class]),article a:not([class]),.feeds a,.credit-line a,.note a,li p a{text-decoration:underline;text-underline-offset:2px;padding:4px 0}
+    .shelf-jump { position: static; background: none; backdrop-filter: none; border: none;
+      display: flex; flex-wrap: wrap; gap: 0.5rem 1.4rem; margin: 1.75rem 0 0; }
+    .shelf-jump a { color: var(--gold-lt, #F0B840); text-decoration: none; font-size: 15px;
+      font-weight: 500; letter-spacing: 0.03em; padding: 0.2rem 0; }
+    .shelf-jump a:hover, .shelf-jump a:focus-visible { color: #fff; text-decoration: underline; }
 </style>
 <script type="application/ld+json">
   {"@context":"https://schema.org","@type":"CollectionPage","name":"The Small Ticket Shelf","url":"https://courtrightco.com/products","description":"Cheap, instant products and services from $9 to $199.","isPartOf":{"@id":"https://courtrightco.com/#organization"}}
@@ -208,11 +213,11 @@ p a:not([class]),article a:not([class]),.feeds a,.credit-line a,.note a,li p a{t
     <a href="/" class="brand">Courtright <span>Collective</span></a>
     <button class="nav-toggle" aria-label="Menu" aria-expanded="false">&#9776;</button>
     <div class="nav-links">
-      <a href="#small-business">Small business</a>
-      <a href="#founders">Founders</a>
-      <a href="#verticals">Vertical kits</a>
-      <a href="#services">Services</a>
-      <a href="#bundles">Bundles</a>
+      <a href="/#modules">The tools</a>
+      <a href="/products">Start small</a>
+      <a href="/#tealden">Tealden</a>
+      <a href="/#done-for-you">Hire us</a>
+      <a href="/about">About</a>
       <a href="/book" class="btn">Book a call</a>
     </div>
   </div>
@@ -223,6 +228,16 @@ p a:not([class]),article a:not([class]),.feeds a,.credit-line a,.note a,li p a{t
     <div class="hero-eyebrow">The Small Ticket Shelf</div>
     <h1>Start small. Fix <em>one thing</em> today.</h1>
     <p class="sub">Everything on this shelf is cheap, instant, and built to knock out one real problem this afternoon. And here's the good part: <strong>mention any purchase when you book a build with us and we take it off.</strong> Small yes now, credit later.</p>
+    <!-- These used to live in the top menu. The menu is now the same on
+         every page, so the shelf keeps its own jump links here, where they
+         belong on a page this long. -->
+    <nav class="shelf-jump" aria-label="Sections of the shelf">
+      <a href="#small-business">Small business</a>
+      <a href="#founders">Founders</a>
+      <a href="#verticals">Vertical kits</a>
+      <a href="#services">Services</a>
+      <a href="#bundles">Bundles</a>
+    </nav>
   </div>
 </header>
 
@@ -540,6 +555,7 @@ p a:not([class]),article a:not([class]),.feeds a,.credit-line a,.note a,li p a{t
         <h4>Company</h4>
         <ul>
           <li><a href="/about">About</a></li>
+          <li><a href="/pricing">Pricing</a></li>
           <li><a href="/book">Book a call</a></li>
           <li><a href="/affiliates">Affiliate program</a></li>
           <li><a href="https://tinkertaps.courtrightco.com">TinkerTaps</a></li>
